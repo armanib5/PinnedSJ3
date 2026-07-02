@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pinned SJ | Downtown Community Board</title>
+    <style>
+        /* CSS VARIABLES & RESET */
+        :root {
+            --cork: #d2b48c; --paper: #fdf6e3; --accent: #8b4513; 
+            --font: 'Georgia', serif; --shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: url('background.jpg') fixed center/cover; font-family: var(--font); color: #333; }
+
+        /* NAVIGATION */
+        nav { position: sticky; top: 0; background: rgba(253, 246, 227, 0.95); padding: 1rem; display: flex; justify-content: center; gap: 20px; z-index: 1000; border-bottom: 2px solid var(--cork); }
+        
+        /* CORKBOARD CONTAINERS */
+        .board-container { padding: 40px 20px; }
+        .bulletin-board { 
+            background: url('cork.jpg'); border: 20px solid #5d4037; border-image: url('wood.jpg') 30 round;
+            padding: 20px; margin-bottom: 50px; overflow-x: auto; display: flex; gap: 20px;
+            box-shadow: var(--shadow); position: relative; min-height: 350px;
+        }
+
+        /* FLYER CARDS */
+        .card { 
+            background: var(--paper); min-width: 250px; padding: 15px; transform: rotate(-1deg);
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2); transition: transform 0.3s; position: relative;
+        }
+        .card:nth-child(even) { transform: rotate(1deg); }
+        .card img { width: 100%; height: 150px; object-fit: cover; border: 1px solid #ddd; }
+        .card h3 { margin: 10px 0; font-size: 1.1rem; }
+
+        /* ILLUSTRATED MAP */
+        #map-section { height: 600px; background: #eee; position: relative; overflow: hidden; border: 10px solid #fff; }
+        .map-canvas { width: 100%; height: 100%; background: #fdf6e3; position: relative; }
+        .pin { position: absolute; cursor: pointer; width: 20px; height: 20px; background: red; border-radius: 50%; border: 2px solid white; }
+
+        /* MODAL */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 2000; align-items: center; justify-content: center; }
+        .modal-inner { background: white; width: 90%; max-width: 600px; padding: 20px; border-radius: 5px; max-height: 90vh; overflow-y: auto; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="#boards">Boards</a>
+    <a href="#map">Map</a>
+    <a href="#today">Today</a>
+    <input type="text" id="search" placeholder="Search events...">
+</nav>
+
+<div class="container" id="boards">
+    <section id="board-markets" class="board-container">
+        <h2>📍 Markets</h2>
+        <div class="bulletin-board" id="market-board"></div>
+    </section>
+</div>
+
+<section id="map-section">
+    <div class="map-canvas" id="map">
+        <div class="pin" style="top: 20%; left: 30%;" onclick="openFlyer('Market')"></div>
+    </div>
+</section>
+
+<div id="flyerModal" class="modal">
+    <div class="modal-inner" id="flyerContent"></div>
+</div>
+
+<script>
+    // DATA LAYER
+    const events = [
+        { id: 1, title: "Downtown Farmers Market", category: "Markets", address: "101 Paseo de San Antonio", desc: "Fresh produce from local farms." },
+        { id: 2, title: "SoFA Market", category: "Food", address: "387 S 1st St", desc: "Local eateries and craft beer." }
+    ];
+
+    // RENDER BOARDS
+    function init() {
+        const board = document.getElementById('market-board');
+        events.forEach(e => {
+            board.innerHTML += `
+                <div class="card" onclick="openFlyer(${e.id})">
+                    <img src="placeholder.jpg" alt="Flyer">
+                    <h3>${e.title}</h3>
+                    <p>${e.address}</p>
+                </div>
+            `;
+        });
+    }
+
+    // MODAL LOGIC
+    function openFlyer(id) {
+        const e = typeof id === 'number' ? events.find(x => x.id === id) : {title: id};
+        document.getElementById('flyerContent').innerHTML = `
+            <h2>${e.title}</h2>
+            <p>${e.desc || 'No description'}</p>
+            <button onclick="document.getElementById('flyerModal').style.display='none'">Close</button>
+        `;
+        document.getElementById('flyerModal').style.display = 'flex';
+    }
+
+    // SEARCH FILTER
+    document.getElementById('search').oninput = (e) => {
+        const val = e.target.value.toLowerCase();
+        document.querySelectorAll('.card').forEach(c => {
+            c.style.display = c.innerText.toLowerCase().includes(val) ? 'block' : 'none';
+        });
+    };
+
+    init();
+</script>
+</body>
+</html>
